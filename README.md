@@ -26,5 +26,6 @@ SITE_BASE='https://raw.githubusercontent.com/sudq666/idj-fongmi/main/spiders' no
 ## 说明
 
 - 仅转换 `video` / `shortdrama` 两类插件（52 个）。
+- 加密封面（`coverTransform`：AES-CBC / XOR）与需要 Referer 的封面（`coverHeaders` / `imageHeaders`）由爬虫 `proxy()` 本地解密后经 FongMi 本地代理输出，不依赖 i短剧 App。
 - 个别站点依赖 Cloudflare 验证或登录态，受 FongMi 内置 OkHttp 环境限制可能不可用；纯 API 与常规网页解析的站点可正常运行。
 - 本仓库只含转换程序与爬虫代码，不内置任何影视内容。

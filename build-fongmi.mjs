@@ -1,0 +1,112 @@
+// 生成 FongMi TV (最新版 QuickJS catvod) 兼容的 JS 爬虫 + 订阅配置
+import fs from 'node:fs';
+import path from 'node:path';
+
+const OUT = process.argv[2] || './fongmi-out';
+const BASE = process.env.SITE_BASE || 'https://RAW_BASE/spiders';
+const ALL = process.env.ALL_TYPES === '1';
+const plugins = JSON.parse(fs.readFileSync('./plugins.json', 'utf8'));
+const shim = fs.readFileSync('./fongmi-shim.js', 'utf8');
+const list = plugins.filter(p => ALL || ['video', 'shortdrama'].includes(p.manifest.type));
+fs.mkdirSync(path.join(OUT, 'spiders'), { recursive: true });
+
+const CLASS = `
+export default class IdjSpider extends Spider {
+  async homeContent(filter) {
+    const r = await __PLUGIN__.home();
+    const cls = (r && r.categories || []).map(c => ({ type_id: String(c.id), type_name: String(c.name) }));
+    return { class: cls.length ? cls : [{ type_id: '__home', type_name: '首页' }] };
+  }
+  async homeVideoContent() {
+    const r = await __PLUGIN__.home();
+    return { list: (r && r.items || []).map(x => __card(x, '__home', '推荐')) };
+  }
+  async categoryContent(tid, pg, filter, extend) {
+    const id = (!tid || tid === '__home' || tid === 'home') ? '__home' : String(tid);
+    const page = Number(pg) || 1;
+    const r = await __PLUGIN__.category({ id, page });
+    const items = (r && r.items || []).map(x => __card(x, id, ''));
+    return { page, pagecount: r && r.hasMore ? page + 1 : page, limit: items.length || 30, total: r && r.hasMore ? 9999 : items.length, list: items };
+  }
+  async searchContent(key, quick, pg) {
+    const page = Number(pg) || 1;
+    const r = await __PLUGIN__.search({ keyword: String(key || ''), page });
+    return { list: (r && r.items || []).map(x => __card(x, '', '')) };
+  }
+  async detailContent(ids) {
+    const id = String(Array.isArray(ids) ? ids[0] : ids);
+    const d = await __PLUGIN__.detail({ id });
+    const lines = (d && d.lines) || [];
+    const from = lines.map(l => String(l.name || '默认').replace(/[\\$#]/g, ' ')).join('$$$');
+    const urls = lines.map(l => (l.episodes || []).map(ep => {
+      const eid = String(ep.id);
+      const token = encodeURIComponent(eid === id ? id : id + '@@' + eid);
+      return String(ep.name || '播放').replace(/[\\$#]/g, ' ') + '$' + token;
+    }).join('#')).join('$$$');
+    return { list: [{
+      vod_id: id,
+      vod_name: String((d && d.title) || ''),
+      vod_pic: String((d && d.cover) || ''),
+      vod_content: String((d && d.desc) || ''),
+      vod_play_from: from || '默认',
+      vod_play_url: urls,
+    }] };
+  }
+  async playerContent(flag, id, vipFlags) {
+    let raw = String(id || '');
+    try { raw = decodeURIComponent(raw); } catch (e) {}
+    let vid = raw, ep = raw;
+    const i = raw.indexOf('@@');
+    if (i >= 0) { vid = raw.slice(0, i); ep = raw.slice(i + 2); }
+    const r = await __PLUGIN__.play({ episodeId: ep, id: vid });
+    const streams = (r && r.streams) || (r && r.url ? [{ url: r.url, headers: r.headers }] : []);
+    if (!streams.length) return { parse: 0, url: '' };
+    let best = streams.find(s => /自动|auto|master/i.test(s.name || ''));
+    if (!best) {
+      let mx = -2;
+      for (const s of streams) {
+        const m = /(\\d{3,4})\\s*[pP]/.exec(s.name || '');
+        const q = m ? parseInt(m[1], 10) : -1;
+        if (q > mx) { mx = q; best = s; }
+      }
+    }
+    if (!best) best = streams[0];
+    return { parse: 0, url: String(best.url || ''), header: best.headers || {} };
+  }
+}
+`;
+
+const HELPER = `
+function __card(x, tid, tname) {
+  return {
+    vod_id: String(x && x.id != null ? x.id : ''),
+    vod_name: String((x && (x.title || x.name)) || '未命名'),
+    vod_pic: String((x && (x.cover || x.pic)) || ''),
+    vod_remarks: String((x && (x.remarks || x.subtitle)) || ''),
+    type_id: String(tid || ''),
+    type_name: String(tname || ''),
+  };
+}
+`;
+
+let ok = 0;
+const sites = [];
+for (const p of list) {
+  const id = p.manifest.id;
+  let code = p.files['main.js'] || '';
+  code = code.replace(/export\s+default\s+/, 'const __PLUGIN__ = ');
+  const full = `import { Spider, net } from "catvod";\n${shim}\n${HELPER}\n${code}\n${CLASS}\n`;
+  fs.writeFileSync(path.join(OUT, 'spiders', id + '.js'), full);
+  sites.push({
+    key: id,
+    name: p.manifest.name,
+    api: `${BASE}/${id}.js`,
+    type: 3,
+    searchable: 1,
+    quickSearch: 1,
+    changeable: 0,
+  });
+  ok++;
+}
+fs.writeFileSync(path.join(OUT, 'config.json'), JSON.stringify({ sites }, null, 2));
+console.log(`generated ${ok} FongMi QuickJS spiders -> ${OUT}, sites=${sites.length}`);

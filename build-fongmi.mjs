@@ -10,6 +10,25 @@ const shim = fs.readFileSync('./fongmi-shim.js', 'utf8');
 const list = plugins.filter(p => ALL || ['video', 'shortdrama'].includes(p.manifest.type));
 fs.mkdirSync(path.join(OUT, 'spiders'), { recursive: true });
 
+const HELPER = `
+function __card(x, tid, tname) {
+  const pic = __coverUrl(
+    (x && (x.cover || x.pic)),
+    (x && (x.coverTransform || x.posterTransform || x.imageTransform)),
+    (x && (x.coverHeaders || x.imageHeaders || x.posterHeaders)),
+    __SITE_KEY__
+  );
+  return {
+    vod_id: String(x && x.id != null ? x.id : ''),
+    vod_name: String((x && (x.title || x.name)) || '未命名'),
+    vod_pic: pic,
+    vod_remarks: String((x && (x.remarks || x.subtitle)) || ''),
+    type_id: String(tid || ''),
+    type_name: String(tname || ''),
+  };
+}
+`;
+
 const CLASS = `
 export default class IdjSpider extends Spider {
   async homeContent(filter) {
@@ -43,10 +62,16 @@ export default class IdjSpider extends Spider {
       const token = encodeURIComponent(eid === id ? id : id + '@@' + eid);
       return String(ep.name || '播放').replace(/[\\$#]/g, ' ') + '$' + token;
     }).join('#')).join('$$$');
+    const pic = __coverUrl(
+      (d && (d.cover || d.pic)),
+      (d && (d.coverTransform || d.posterTransform || d.imageTransform)),
+      (d && (d.coverHeaders || d.imageHeaders || d.posterHeaders)),
+      __SITE_KEY__
+    );
     return { list: [{
       vod_id: id,
       vod_name: String((d && d.title) || ''),
-      vod_pic: String((d && d.cover) || ''),
+      vod_pic: pic,
       vod_content: String((d && d.desc) || ''),
       vod_play_from: from || '默认',
       vod_play_url: urls,
@@ -73,19 +98,25 @@ export default class IdjSpider extends Spider {
     if (!best) best = streams[0];
     return { parse: 0, url: String(best.url || ''), header: best.headers || {} };
   }
-}
-`;
-
-const HELPER = `
-function __card(x, tid, tname) {
-  return {
-    vod_id: String(x && x.id != null ? x.id : ''),
-    vod_name: String((x && (x.title || x.name)) || '未命名'),
-    vod_pic: String((x && (x.cover || x.pic)) || ''),
-    vod_remarks: String((x && (x.remarks || x.subtitle)) || ''),
-    type_id: String(tid || ''),
-    type_name: String(tname || ''),
-  };
+  async proxy(params) {
+    const p = params || {};
+    const u = p.idju;
+    if (!u) return [404, 'text/plain; charset=utf-8', 'missing image url', {}];
+    let headers = {}, tf = null;
+    try { headers = JSON.parse(p.idjh || '{}'); } catch (e) {}
+    try { tf = JSON.parse(p.idjt || 'null'); } catch (e) {}
+    try {
+      const r = await this.net.req(u, { headers, buffer: 3, timeout: 15000 });
+      if (r.error) return [404, 'text/plain; charset=utf-8', String(r.error), {}];
+      let bytes = r.content instanceof ArrayBuffer ? new Uint8Array(r.content) : __u8(r.content == null ? '' : r.content);
+      if (tf && tf.type) bytes = __transformImage(bytes, tf);
+      const mime = (tf && tf.type) ? __imageMime(bytes) : (r.contentType || __imageMime(bytes));
+      const body = await net.stream((async function* () { yield bytes; })());
+      return [200, mime, body, {}];
+    } catch (e) {
+      return [404, 'text/plain; charset=utf-8', String(e && e.message || e), {}];
+    }
+  }
 }
 `;
 
@@ -95,7 +126,7 @@ for (const p of list) {
   const id = p.manifest.id;
   let code = p.files['main.js'] || '';
   code = code.replace(/export\s+default\s+/, 'const __PLUGIN__ = ');
-  const full = `import { Spider, net } from "catvod";\n${shim}\n${HELPER}\n${code}\n${CLASS}\n`;
+  const full = `import { Spider, net } from "catvod";\n${shim}\nconst __SITE_KEY__ = ${JSON.stringify(id)};\n${HELPER}\n${code}\n${CLASS}\n`;
   fs.writeFileSync(path.join(OUT, 'spiders', id + '.js'), full);
   sites.push({
     key: id,

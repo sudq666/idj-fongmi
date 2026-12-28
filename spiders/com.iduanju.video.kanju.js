@@ -502,12 +502,85 @@ const host = {
   log: (...a) => { try { print('[idj]', a.join(' ')); } catch (e) {} },
 };
 
+// ---- 封面解密 / 请求头代理（i短剧 coverTransform / coverHeaders） ----
+function __coverUrl(u, tf, headers, siteKey) {
+  const url = String(u || '');
+  if (!/^https?:/i.test(url)) return url;
+  const t = (tf && tf.type) ? JSON.stringify(tf) : '';
+  const h = (headers && typeof headers === 'object' && Object.keys(headers).length) ? JSON.stringify(headers) : '';
+  if (!t && !h) return url;
+  return 'proxy://siteKey=' + encodeURIComponent(siteKey || '') +
+    '&idju=' + encodeURIComponent(url) +
+    '&idjt=' + encodeURIComponent(t) +
+    '&idjh=' + encodeURIComponent(h);
+}
+function __stripPad(bytes) {
+  if (!bytes.length) return bytes;
+  const pad = bytes[bytes.length - 1];
+  if (pad > 0 && pad <= 16 && bytes.length >= pad) {
+    let ok = true;
+    for (let i = bytes.length - pad; i < bytes.length; i++) if (bytes[i] !== pad) { ok = false; break; }
+    if (ok) return bytes.subarray(0, bytes.length - pad);
+  }
+  return bytes;
+}
+function __transformImage(bytes, tf) {
+  try {
+    if (!tf || !tf.type) return bytes;
+    if (tf.type === 'xor') {
+      const key = __u8(tf.key || ''), limit = Math.min(bytes.length, Number(tf.maxBytes || 100));
+      const out = bytes.slice();
+      for (let i = 0; i < limit; i++) out[i] ^= key[i % key.length];
+      return out;
+    }
+    if (tf.type === 'aes') {
+      const mode = String(tf.mode || 'cbc').toLowerCase();
+      const key = __bytes(tf.key, tf.keyEncoding === 'hex' ? 'hex' : 'utf8');
+      const nk = key.length / 4;
+      if (nk !== 4 && nk !== 6 && nk !== 8) return bytes;
+      const { w, nr } = __aesKey(key, nk);
+      const iv = __bytes(tf.iv || '0000000000000000', tf.ivEncoding === 'hex' ? 'hex' : 'utf8');
+      let prev = iv.slice(0, 16);
+      if (prev.length < 16) { const t = new Uint8Array(16); t.set(prev); prev = t; }
+      const out = new Uint8Array(bytes.length);
+      if (mode === 'ecb') {
+        for (let off = 0; off + 16 <= bytes.length; off += 16) {
+          out.set(__aesBlock(bytes.subarray(off, off + 16), w, nr, true), off);
+        }
+      } else {
+        for (let off = 0; off + 16 <= bytes.length; off += 16) {
+          const chunk = bytes.subarray(off, off + 16);
+          const dec = __aesBlock(chunk, w, nr, true);
+          for (let i = 0; i < 16; i++) out[off + i] = dec[i] ^ prev[i];
+          prev = chunk;
+        }
+      }
+      return String(tf.padding || 'none') === 'none' ? out : __stripPad(out);
+    }
+  } catch (e) {}
+  return bytes;
+}
+function __imageMime(bytes) {
+  if (bytes.length > 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) return 'image/jpeg';
+  if (bytes.length > 4 && bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47) return 'image/png';
+  if (bytes.length > 3 && bytes[0] === 0x47 && bytes[1] === 0x49 && bytes[2] === 0x46) return 'image/gif';
+  if (bytes.length > 12 && bytes[0] === 0x52 && bytes[1] === 0x49 && bytes[2] === 0x46 && bytes[8] === 0x57 && bytes[9] === 0x45 && bytes[10] === 0x42 && bytes[11] === 0x50) return 'image/webp';
+  return 'image/jpeg';
+}
+
+const __SITE_KEY__ = "com.iduanju.video.kanju";
 
 function __card(x, tid, tname) {
+  const pic = __coverUrl(
+    (x && (x.cover || x.pic)),
+    (x && (x.coverTransform || x.posterTransform || x.imageTransform)),
+    (x && (x.coverHeaders || x.imageHeaders || x.posterHeaders)),
+    __SITE_KEY__
+  );
   return {
     vod_id: String(x && x.id != null ? x.id : ''),
     vod_name: String((x && (x.title || x.name)) || '未命名'),
-    vod_pic: String((x && (x.cover || x.pic)) || ''),
+    vod_pic: pic,
     vod_remarks: String((x && (x.remarks || x.subtitle)) || ''),
     type_id: String(tid || ''),
     type_name: String(tname || ''),
@@ -1393,10 +1466,16 @@ export default class IdjSpider extends Spider {
       const token = encodeURIComponent(eid === id ? id : id + '@@' + eid);
       return String(ep.name || '播放').replace(/[\$#]/g, ' ') + '$' + token;
     }).join('#')).join('$$$');
+    const pic = __coverUrl(
+      (d && (d.cover || d.pic)),
+      (d && (d.coverTransform || d.posterTransform || d.imageTransform)),
+      (d && (d.coverHeaders || d.imageHeaders || d.posterHeaders)),
+      __SITE_KEY__
+    );
     return { list: [{
       vod_id: id,
       vod_name: String((d && d.title) || ''),
-      vod_pic: String((d && d.cover) || ''),
+      vod_pic: pic,
       vod_content: String((d && d.desc) || ''),
       vod_play_from: from || '默认',
       vod_play_url: urls,
@@ -1422,6 +1501,25 @@ export default class IdjSpider extends Spider {
     }
     if (!best) best = streams[0];
     return { parse: 0, url: String(best.url || ''), header: best.headers || {} };
+  }
+  async proxy(params) {
+    const p = params || {};
+    const u = p.idju;
+    if (!u) return [404, 'text/plain; charset=utf-8', 'missing image url', {}];
+    let headers = {}, tf = null;
+    try { headers = JSON.parse(p.idjh || '{}'); } catch (e) {}
+    try { tf = JSON.parse(p.idjt || 'null'); } catch (e) {}
+    try {
+      const r = await this.net.req(u, { headers, buffer: 3, timeout: 15000 });
+      if (r.error) return [404, 'text/plain; charset=utf-8', String(r.error), {}];
+      let bytes = r.content instanceof ArrayBuffer ? new Uint8Array(r.content) : __u8(r.content == null ? '' : r.content);
+      if (tf && tf.type) bytes = __transformImage(bytes, tf);
+      const mime = (tf && tf.type) ? __imageMime(bytes) : (r.contentType || __imageMime(bytes));
+      const body = await net.stream((async function* () { yield bytes; })());
+      return [200, mime, body, {}];
+    } catch (e) {
+      return [404, 'text/plain; charset=utf-8', String(e && e.message || e), {}];
+    }
   }
 }
 

@@ -1,7 +1,17 @@
 {
   "date": "2026-12-29",
   "total": 52,
-  "kept": 16,
+  "kept": [
+    "com.iduanju.hp.drama91",
+    "com.iduanju.hongguo",
+    "com.iduanju.hp.rouvideo-drama",
+    "com.iduanju.huangguo",
+    "com.iduanju.hp.huangdou",
+    "com.idj.bundled.tx634",
+    "com.iduanju.video.thdh",
+    "com.iduanju.video.kanju",
+    "com.iduanju.hp.rouvideo"
+  ],
   "removed": [
     {
       "name": "Pornhub Shorties",
@@ -256,5 +266,8 @@
       "reason": "挂代理与直连均无法播放（ 需要登录后进入午夜剧场）"
     }
   ],
-  "keep": {}
+  "keep": {},
+  "keptCount": 9,
+  "removedCount": 43,
+  "nameFilter": "保留名称为中文/数字或含 AI 的站点，剔除其它带英文名称的站点"
 }

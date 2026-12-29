@@ -10,33 +10,6 @@
       "changeable": 0
     },
     {
-      "key": "com.iduanju.hp.fyptt",
-      "name": "Fyptt",
-      "api": "https://gh-proxy.org/https://raw.githubusercontent.com/sudq666/idj-fongmi/main/spiders/com.iduanju.hp.fyptt.js",
-      "type": 3,
-      "searchable": 1,
-      "quickSearch": 1,
-      "changeable": 0
-    },
-    {
-      "key": "com.iduanju.hp.popkontv-shortvideo",
-      "name": "PopkonTV 短视频",
-      "api": "https://gh-proxy.org/https://raw.githubusercontent.com/sudq666/idj-fongmi/main/spiders/com.iduanju.hp.popkontv-shortvideo.js",
-      "type": 3,
-      "searchable": 1,
-      "quickSearch": 1,
-      "changeable": 0
-    },
-    {
-      "key": "com.iduanju.hp.soop-shortvideo",
-      "name": "SOOP 短视频",
-      "api": "https://gh-proxy.org/https://raw.githubusercontent.com/sudq666/idj-fongmi/main/spiders/com.iduanju.hp.soop-shortvideo.js",
-      "type": 3,
-      "searchable": 1,
-      "quickSearch": 1,
-      "changeable": 0
-    },
-    {
       "key": "com.iduanju.hongguo",
       "name": "红果短剧",
       "api": "https://gh-proxy.org/https://raw.githubusercontent.com/sudq666/idj-fongmi/main/spiders/com.iduanju.hongguo.js",
@@ -76,42 +49,6 @@
       "key": "com.idj.bundled.tx634",
       "name": "634影视",
       "api": "https://gh-proxy.org/https://raw.githubusercontent.com/sudq666/idj-fongmi/main/spiders/com.idj.bundled.tx634.js",
-      "type": 3,
-      "searchable": 1,
-      "quickSearch": 1,
-      "changeable": 0
-    },
-    {
-      "key": "com.iduanju.hp.camwhoresbay-recording",
-      "name": "CamwhoresBay 亚洲录播",
-      "api": "https://gh-proxy.org/https://raw.githubusercontent.com/sudq666/idj-fongmi/main/spiders/com.iduanju.hp.camwhoresbay-recording.js",
-      "type": 3,
-      "searchable": 1,
-      "quickSearch": 1,
-      "changeable": 0
-    },
-    {
-      "key": "com.iduanju.hp.popkontv-recording",
-      "name": "PopkonTV 录播",
-      "api": "https://gh-proxy.org/https://raw.githubusercontent.com/sudq666/idj-fongmi/main/spiders/com.iduanju.hp.popkontv-recording.js",
-      "type": 3,
-      "searchable": 1,
-      "quickSearch": 1,
-      "changeable": 0
-    },
-    {
-      "key": "com.iduanju.hp.soop",
-      "name": "SOOP",
-      "api": "https://gh-proxy.org/https://raw.githubusercontent.com/sudq666/idj-fongmi/main/spiders/com.iduanju.hp.soop.js",
-      "type": 3,
-      "searchable": 1,
-      "quickSearch": 1,
-      "changeable": 0
-    },
-    {
-      "key": "com.iduanju.hp.soop-recording",
-      "name": "SOOP 录播",
-      "api": "https://gh-proxy.org/https://raw.githubusercontent.com/sudq666/idj-fongmi/main/spiders/com.iduanju.hp.soop-recording.js",
       "type": 3,
       "searchable": 1,
       "quickSearch": 1,

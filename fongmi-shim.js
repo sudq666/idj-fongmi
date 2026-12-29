@@ -491,11 +491,12 @@ const host = {
     async request(o) {
       const p = o || {};
       const method = (p.method || 'GET').toUpperCase();
-      const cacheKey = method === 'GET' && !/playback|auth|token|m3u8|\.ts(\?|$)|nonce|timestamp|time=|code=|verify|random/i.test(String(p.url || ''))
+      // 只缓存静态 JS/CSS 资源，所有列表/API 请求保持实时
+      const cacheKey = method === 'GET' && /\.(?:js|css)(?:\?|$)/i.test(String(p.url || ''))
         ? p.url + '|' + JSON.stringify(p.headers || {}) : null;
       if (cacheKey) {
         const hit = __httpCache.get(cacheKey);
-        if (hit && Date.now() - hit.t < 30000) return hit.r;
+        if (hit && Date.now() - hit.t < 300000) return hit.r;
       }
       const opt = { headers: p.headers || {}, method: method, timeout: Number(p.timeout || 15000), redirect: p.redirect === false ? 0 : 1 };
       if (p.body != null) {
@@ -513,7 +514,7 @@ const host = {
         arrayBuffer: async () => ab, buffer: ab };
       if (cacheKey && result.status === 200 && text.length < 2000000) {
         __httpCache.set(cacheKey, { t: Date.now(), r: result });
-        if (__httpCache.size > 60) { const now = Date.now(); for (const [k, e] of __httpCache) if (now - e.t > 30000) __httpCache.delete(k); }
+        if (__httpCache.size > 60) { const now = Date.now(); for (const [k, e] of __httpCache) if (now - e.t > 300000) __httpCache.delete(k); }
       }
       return result;
     },

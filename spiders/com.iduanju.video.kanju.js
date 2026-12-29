@@ -492,11 +492,12 @@ const host = {
     async request(o) {
       const p = o || {};
       const method = (p.method || 'GET').toUpperCase();
-      const cacheKey = method === 'GET' && !/playback|auth|token|m3u8|\.ts(\?|$)|nonce|timestamp|time=|code=|verify|random/i.test(String(p.url || ''))
+      // 只缓存静态 JS/CSS 资源，所有列表/API 请求保持实时
+      const cacheKey = method === 'GET' && /\.(?:js|css)(?:\?|$)/i.test(String(p.url || ''))
         ? p.url + '|' + JSON.stringify(p.headers || {}) : null;
       if (cacheKey) {
         const hit = __httpCache.get(cacheKey);
-        if (hit && Date.now() - hit.t < 30000) return hit.r;
+        if (hit && Date.now() - hit.t < 300000) return hit.r;
       }
       const opt = { headers: p.headers || {}, method: method, timeout: Number(p.timeout || 15000), redirect: p.redirect === false ? 0 : 1 };
       if (p.body != null) {
@@ -514,7 +515,7 @@ const host = {
         arrayBuffer: async () => ab, buffer: ab };
       if (cacheKey && result.status === 200 && text.length < 2000000) {
         __httpCache.set(cacheKey, { t: Date.now(), r: result });
-        if (__httpCache.size > 60) { const now = Date.now(); for (const [k, e] of __httpCache) if (now - e.t > 30000) __httpCache.delete(k); }
+        if (__httpCache.size > 60) { const now = Date.now(); for (const [k, e] of __httpCache) if (now - e.t > 300000) __httpCache.delete(k); }
       }
       return result;
     },
@@ -1519,10 +1520,7 @@ export default class IdjSpider extends Spider {
     return v;
   }
   async __getHome() {
-    if (this.__homeCache && Date.now() - this.__homeTime < 60000) return this.__homeCache;
     const r = await __PLUGIN__.home();
-    this.__homeCache = r;
-    this.__homeTime = Date.now();
     return r;
   }
   async homeContent(filter) {
@@ -1532,24 +1530,42 @@ export default class IdjSpider extends Spider {
   }
   async homeVideoContent() {
     const r = await this.__getHome();
-    return { list: (r && r.items || []).map(x => __card(x, '__home', '推荐')) };
+    let items = (r && r.items || []).slice();
+    if (items.length < 20) {
+      const cats = (r && r.categories || []).slice();
+      const seen = new Set(items.map(x => String(x.id)));
+      for (let ci = 0; ci < cats.length && items.length < 24; ci++) {
+        try {
+          const c = await __PLUGIN__.category({ id: cats[ci].id, page: 1 });
+          for (const x of (c && c.items || [])) {
+            const k = String(x && x.id);
+            if (k && !seen.has(k)) { seen.add(k); items.push(x); }
+          }
+        } catch (e) {}
+      }
+    }
+    return { list: items.slice(0, 60).map(x => __card(x, '__home', '推荐')) };
   }
   async categoryContent(tid, pg, filter, extend) {
     const id = (!tid || tid === '__home' || tid === 'home') ? '__home' : String(tid);
     const page = Number(pg) || 1;
-    const r = await this.__cached('cat|' + id + '|' + page, 60000, () => __PLUGIN__.category({ id, page }));
+    const r = await __PLUGIN__.category({ id, page });
     const items = (r && r.items || []).map(x => __card(x, id, ''));
-    return { page, pagecount: r && r.hasMore ? page + 1 : page, limit: items.length || 30, total: r && r.hasMore ? 9999 : items.length, list: items };
+    const prev = page > 1 ? this.__cache.get('cat|' + id + '|' + (page - 1)) : null;
+    const same = prev && prev.length === items.length && prev.every((x, i) => x.vod_id === items[i].vod_id);
+    const hasMore = Boolean(r && r.hasMore) && !same;
+    this.__cache.set('cat|' + id + '|' + page, items.map(x => x.vod_id));
+    return { page, pagecount: hasMore ? page + 1 : page, limit: items.length || 30, total: hasMore ? 9999 : items.length, list: items };
   }
   async searchContent(key, quick, pg) {
     const page = Number(pg) || 1;
     const kw = String(key || '');
-    const r = await this.__cached('search|' + kw + '|' + page, 120000, () => __PLUGIN__.search({ keyword: kw, page }));
+    const r = await __PLUGIN__.search({ keyword: kw, page });
     return { list: (r && r.items || []).map(x => __card(x, '', '')) };
   }
   async detailContent(ids) {
     const id = String(Array.isArray(ids) ? ids[0] : ids);
-    const d = await this.__cached('detail|' + id, 300000, () => __PLUGIN__.detail({ id }));
+    const d = await __PLUGIN__.detail({ id });
     const lines = (d && d.lines) || [];
     const from = lines.map(l => String(l.name || '默认').replace(/[\$#]/g, ' ')).join('$$$');
     const urls = lines.map(l => (l.episodes || []).map(ep => {
@@ -1575,7 +1591,7 @@ export default class IdjSpider extends Spider {
   async playerContent(flag, id, vipFlags) {
     const ck = 'play|' + String(flag || '') + '|' + String(id || '');
     const hit = this.__cache.get(ck);
-    if (hit && Date.now() - hit.t < 45000) return hit.v;
+    if (hit && Date.now() - hit.t < 15000) return hit.v;
     let raw = String(id || '');
     try { raw = decodeURIComponent(raw); } catch (e) {}
     let vid = raw, ep = raw;

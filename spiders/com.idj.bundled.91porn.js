@@ -1458,8 +1458,7 @@ export default class IdjSpider extends Spider {
       let bytes = r.content instanceof ArrayBuffer ? new Uint8Array(r.content) : __u8(r.content == null ? '' : r.content);
       if (tf && tf.type) bytes = __transformImage(bytes, tf);
       const mime = (tf && tf.type) ? __imageMime(bytes) : (r.contentType || __imageMime(bytes));
-      const body = await net.stream((async function* () { yield bytes; })());
-      return [200, mime, body, {}];
+      return [200, mime, bytes, {}];
     } catch (e) {
       return [404, 'text/plain; charset=utf-8', String(e && e.message || e), {}];
     }

@@ -476,12 +476,22 @@ function __wrapCore(nodes, indexed) {
 }
 
 // ---- host object ----
+const __httpCache = new Map();
+let __localStore = null;
+function __bindLocal(local) { if (local && typeof local.get === 'function' && typeof local.set === 'function') __localStore = local; }
 const host = {
   http: {
     allowed: () => true,
     async request(o) {
       const p = o || {};
-      const opt = { headers: p.headers || {}, method: p.method || 'GET', timeout: Number(p.timeout || 20000), redirect: p.redirect === false ? 0 : 1 };
+      const method = (p.method || 'GET').toUpperCase();
+      const cacheKey = method === 'GET' && !/playback|auth|token|m3u8|\.ts(\?|$)|nonce|timestamp|time=|code=|verify|random/i.test(String(p.url || ''))
+        ? p.url + '|' + JSON.stringify(p.headers || {}) : null;
+      if (cacheKey) {
+        const hit = __httpCache.get(cacheKey);
+        if (hit && Date.now() - hit.t < 30000) return hit.r;
+      }
+      const opt = { headers: p.headers || {}, method: method, timeout: Number(p.timeout || 15000), redirect: p.redirect === false ? 0 : 1 };
       if (p.body != null) {
         if (typeof p.body === 'object' && !(p.body instanceof Uint8Array) && !(p.body instanceof ArrayBuffer)) opt.body = JSON.stringify(p.body);
         else opt.body = p.body;
@@ -492,9 +502,14 @@ const host = {
       let content = r.content;
       let ab = content instanceof ArrayBuffer ? content : __u8(content == null ? '' : content).buffer;
       let text = typeof content === 'string' ? content : __str(new Uint8Array(ab));
-      return { status: Number(r.code) || 0, code: Number(r.code) || 0, ok: (Number(r.code) || 0) >= 200 && (Number(r.code) || 0) < 300,
+      const result = { status: Number(r.code) || 0, code: Number(r.code) || 0, ok: (Number(r.code) || 0) >= 200 && (Number(r.code) || 0) < 300,
         body: text, text, content: text, url: p.url, headers: r.headers || {},
         arrayBuffer: async () => ab, buffer: ab };
+      if (cacheKey && result.status === 200 && text.length < 2000000) {
+        __httpCache.set(cacheKey, { t: Date.now(), r: result });
+        if (__httpCache.size > 60) { const now = Date.now(); for (const [k, e] of __httpCache) if (now - e.t > 30000) __httpCache.delete(k); }
+      }
+      return result;
     },
     get(url, o) { return host.http.request(Object.assign({ url, method: 'GET' }, o || {})); },
     post(url, o) { return host.http.request(Object.assign({ url, method: 'POST' }, o || {})); },
@@ -519,7 +534,11 @@ const host = {
     aes: (o) => __aes(o),
   },
   cookie: { get: (k) => __idjCookie[k], set: (k, v) => { __idjCookie[k] = v; }, remove: (k) => { delete __idjCookie[k]; } },
-  storage: { get: (k) => __idjStore[k], set: (k, v) => { __idjStore[k] = v; }, remove: (k) => { delete __idjStore[k]; } },
+  storage: {
+    get: (k) => { try { if (__localStore) { const v = __localStore.get(k); if (v !== null && v !== undefined) return v; } } catch (e) {} return __idjStore[k]; },
+    set: (k, v) => { __idjStore[k] = v; try { if (__localStore) __localStore.set(k, v); } catch (e) {} },
+    remove: (k) => { delete __idjStore[k]; try { if (__localStore) __localStore.delete(k); } catch (e) {} },
+  },
   settings: { mirror: () => ({}), get: () => ({}) },
   url: { resolve: (base, rel) => { try { return new URL(String(rel || ''), String(base || 'https://example.com')).toString(); } catch (e) { return String(rel || ''); } } },
   error: (code, msg) => Object.assign(new Error(String(msg || code)), { code }),

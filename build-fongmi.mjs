@@ -31,6 +31,10 @@ function __card(x, tid, tname) {
 
 const CLASS = `
 export default class IdjSpider extends Spider {
+  constructor() {
+    super();
+    try { __bindLocal(this.local); } catch (e) {}
+  }
   __homeCache = null;
   __homeTime = 0;
   __cache = new Map();
@@ -100,6 +104,9 @@ export default class IdjSpider extends Spider {
     }] };
   }
   async playerContent(flag, id, vipFlags) {
+    const ck = 'play|' + String(flag || '') + '|' + String(id || '');
+    const hit = this.__cache.get(ck);
+    if (hit && Date.now() - hit.t < 45000) return hit.v;
     let raw = String(id || '');
     try { raw = decodeURIComponent(raw); } catch (e) {}
     let vid = raw, ep = raw;
@@ -118,7 +125,9 @@ export default class IdjSpider extends Spider {
       }
     }
     if (!best) best = streams[0];
-    return { parse: 0, url: String(best.url || ''), header: best.headers || {} };
+    const res = { parse: 0, url: String(best.url || ''), header: best.headers || {} };
+    this.__cache.set(ck, { t: Date.now(), v: res });
+    return res;
   }
   async proxy(params) {
     const p = params || {};

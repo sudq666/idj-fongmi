@@ -7,7 +7,11 @@ const BASE = process.env.SITE_BASE || 'https://RAW_BASE/spiders';
 const ALL = process.env.ALL_TYPES === '1';
 const plugins = JSON.parse(fs.readFileSync('./plugins.json', 'utf8'));
 const shim = fs.readFileSync('./fongmi-shim.js', 'utf8');
-const list = plugins.filter(p => ALL || ['video', 'shortdrama'].includes(p.manifest.type));
+const KEEP = process.env.KEEP_FILE || './keep-sites.json';
+const keepSet = fs.existsSync(KEEP) ? new Set(JSON.parse(fs.readFileSync(KEEP, 'utf8'))) : null;
+const list = plugins.filter(p =>
+  (keepSet ? keepSet.has(p.manifest.id) : (ALL || ['video', 'shortdrama'].includes(p.manifest.type)))
+);
 fs.mkdirSync(path.join(OUT, 'spiders'), { recursive: true });
 
 const HELPER = `

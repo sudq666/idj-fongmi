@@ -28,72 +28,9 @@
       "changeable": 0
     },
     {
-      "key": "com.iduanju.hp.shorties",
-      "name": "Pornhub Shorties",
-      "api": "https://gh-proxy.org/https://raw.githubusercontent.com/sudq666/idj-fongmi/main/spiders/com.iduanju.hp.shorties.js",
-      "type": 3,
-      "searchable": 1,
-      "quickSearch": 1,
-      "changeable": 0
-    },
-    {
-      "key": "com.iduanju.hp.redgifs",
-      "name": "RedGifs",
-      "api": "https://gh-proxy.org/https://raw.githubusercontent.com/sudq666/idj-fongmi/main/spiders/com.iduanju.hp.redgifs.js",
-      "type": 3,
-      "searchable": 1,
-      "quickSearch": 1,
-      "changeable": 0
-    },
-    {
       "key": "com.iduanju.hp.soop-shortvideo",
       "name": "SOOP 短视频",
       "api": "https://gh-proxy.org/https://raw.githubusercontent.com/sudq666/idj-fongmi/main/spiders/com.iduanju.hp.soop-shortvideo.js",
-      "type": 3,
-      "searchable": 1,
-      "quickSearch": 1,
-      "changeable": 0
-    },
-    {
-      "key": "com.pojiaai.subvod",
-      "name": "SUB影视",
-      "api": "https://gh-proxy.org/https://raw.githubusercontent.com/sudq666/idj-fongmi/main/spiders/com.pojiaai.subvod.js",
-      "type": 3,
-      "searchable": 1,
-      "quickSearch": 1,
-      "changeable": 0
-    },
-    {
-      "key": "com.iduanju.hp.swag-shortvideo",
-      "name": "SWAG 短视频",
-      "api": "https://gh-proxy.org/https://raw.githubusercontent.com/sudq666/idj-fongmi/main/spiders/com.iduanju.hp.swag-shortvideo.js",
-      "type": 3,
-      "searchable": 1,
-      "quickSearch": 1,
-      "changeable": 0
-    },
-    {
-      "key": "com.iduanju.hp.tikporn",
-      "name": "Tik.porn",
-      "api": "https://gh-proxy.org/https://raw.githubusercontent.com/sudq666/idj-fongmi/main/spiders/com.iduanju.hp.tikporn.js",
-      "type": 3,
-      "searchable": 1,
-      "quickSearch": 1,
-      "changeable": 0
-    },
-    {
-      "key": "com.pojiaai.duanjutv",
-      "name": "短剧TV",
-      "api": "https://gh-proxy.org/https://raw.githubusercontent.com/sudq666/idj-fongmi/main/spiders/com.pojiaai.duanjutv.js",
-      "type": 3,
-      "searchable": 1,
-      "quickSearch": 1,
-      "changeable": 0
-    },
-    {
-      "key": "com.pojiaai.duanjujui",
-      "name": "短剧剧",
-      "api": "https://gh-proxy.org/https://raw.githubusercontent.com/sudq666/idj-fongmi/main/spiders/com.pojiaai.duanjujui.js",
       "type": 3,
       "searchable": 1,
       "quickSearch": 1,
@@ -118,15 +55,6 @@
       "changeable": 0
     },
     {
-      "key": "com.iduanju.shanekids",
-      "name": "超短剧",
-      "api": "https://gh-proxy.org/https://raw.githubusercontent.com/sudq666/idj-fongmi/main/spiders/com.iduanju.shanekids.js",
-      "type": 3,
-      "searchable": 1,
-      "quickSearch": 1,
-      "changeable": 0
-    },
-    {
       "key": "com.iduanju.huangguo",
       "name": "黄果短剧",
       "api": "https://gh-proxy.org/https://raw.githubusercontent.com/sudq666/idj-fongmi/main/spiders/com.iduanju.huangguo.js",
@@ -145,45 +73,9 @@
       "changeable": 0
     },
     {
-      "key": "com.iduanju.hp.av123",
-      "name": "123AV",
-      "api": "https://gh-proxy.org/https://raw.githubusercontent.com/sudq666/idj-fongmi/main/spiders/com.iduanju.hp.av123.js",
-      "type": 3,
-      "searchable": 1,
-      "quickSearch": 1,
-      "changeable": 0
-    },
-    {
       "key": "com.idj.bundled.tx634",
       "name": "634影视",
       "api": "https://gh-proxy.org/https://raw.githubusercontent.com/sudq666/idj-fongmi/main/spiders/com.idj.bundled.tx634.js",
-      "type": 3,
-      "searchable": 1,
-      "quickSearch": 1,
-      "changeable": 0
-    },
-    {
-      "key": "com.idj.911bl",
-      "name": "911爆料",
-      "api": "https://gh-proxy.org/https://raw.githubusercontent.com/sudq666/idj-fongmi/main/spiders/com.idj.911bl.js",
-      "type": 3,
-      "searchable": 1,
-      "quickSearch": 1,
-      "changeable": 0
-    },
-    {
-      "key": "com.idj.bundled.91porn",
-      "name": "91Porn",
-      "api": "https://gh-proxy.org/https://raw.githubusercontent.com/sudq666/idj-fongmi/main/spiders/com.idj.bundled.91porn.js",
-      "type": 3,
-      "searchable": 1,
-      "quickSearch": 1,
-      "changeable": 0
-    },
-    {
-      "key": "com.iduanju.hp.cam4",
-      "name": "CAM4",
-      "api": "https://gh-proxy.org/https://raw.githubusercontent.com/sudq666/idj-fongmi/main/spiders/com.iduanju.hp.cam4.js",
       "type": 3,
       "searchable": 1,
       "quickSearch": 1,
@@ -199,126 +91,9 @@
       "changeable": 0
     },
     {
-      "key": "com.idj.bundled.eporner",
-      "name": "Eporner",
-      "api": "https://gh-proxy.org/https://raw.githubusercontent.com/sudq666/idj-fongmi/main/spiders/com.idj.bundled.eporner.js",
-      "type": 3,
-      "searchable": 1,
-      "quickSearch": 1,
-      "changeable": 0
-    },
-    {
-      "key": "com.iduanju.hp.eroasmr",
-      "name": "EroASMR",
-      "api": "https://gh-proxy.org/https://raw.githubusercontent.com/sudq666/idj-fongmi/main/spiders/com.iduanju.hp.eroasmr.js",
-      "type": 3,
-      "searchable": 1,
-      "quickSearch": 1,
-      "changeable": 0
-    },
-    {
-      "key": "com.idj.bundled.hqporner",
-      "name": "HQPorner",
-      "api": "https://gh-proxy.org/https://raw.githubusercontent.com/sudq666/idj-fongmi/main/spiders/com.idj.bundled.hqporner.js",
-      "type": 3,
-      "searchable": 1,
-      "quickSearch": 1,
-      "changeable": 0
-    },
-    {
-      "key": "com.iduanju.hp.hanime",
-      "name": "Hanime.tv",
-      "api": "https://gh-proxy.org/https://raw.githubusercontent.com/sudq666/idj-fongmi/main/spiders/com.iduanju.hp.hanime.js",
-      "type": 3,
-      "searchable": 1,
-      "quickSearch": 1,
-      "changeable": 0
-    },
-    {
-      "key": "com.idj.bundled.hanime1",
-      "name": "Hanime1",
-      "api": "https://gh-proxy.org/https://raw.githubusercontent.com/sudq666/idj-fongmi/main/spiders/com.idj.bundled.hanime1.js",
-      "type": 3,
-      "searchable": 1,
-      "quickSearch": 1,
-      "changeable": 0
-    },
-    {
-      "key": "com.iduanju.hp.hentaihaven",
-      "name": "HentaiHaven",
-      "api": "https://gh-proxy.org/https://raw.githubusercontent.com/sudq666/idj-fongmi/main/spiders/com.iduanju.hp.hentaihaven.js",
-      "type": 3,
-      "searchable": 1,
-      "quickSearch": 1,
-      "changeable": 0
-    },
-    {
-      "key": "com.iduanju.hp.iwara",
-      "name": "Iwara",
-      "api": "https://gh-proxy.org/https://raw.githubusercontent.com/sudq666/idj-fongmi/main/spiders/com.iduanju.hp.iwara.js",
-      "type": 3,
-      "searchable": 1,
-      "quickSearch": 1,
-      "changeable": 0
-    },
-    {
-      "key": "com.idj.bundled.jable",
-      "name": "Jable",
-      "api": "https://gh-proxy.org/https://raw.githubusercontent.com/sudq666/idj-fongmi/main/spiders/com.idj.bundled.jable.js",
-      "type": 3,
-      "searchable": 1,
-      "quickSearch": 1,
-      "changeable": 0
-    },
-    {
-      "key": "com.iduanju.hp.koreanbj-recording",
-      "name": "KoreanBJ.club 录播",
-      "api": "https://gh-proxy.org/https://raw.githubusercontent.com/sudq666/idj-fongmi/main/spiders/com.iduanju.hp.koreanbj-recording.js",
-      "type": 3,
-      "searchable": 1,
-      "quickSearch": 1,
-      "changeable": 0
-    },
-    {
-      "key": "com.idj.bundled.missav",
-      "name": "MissAV",
-      "api": "https://gh-proxy.org/https://raw.githubusercontent.com/sudq666/idj-fongmi/main/spiders/com.idj.bundled.missav.js",
-      "type": 3,
-      "searchable": 1,
-      "quickSearch": 1,
-      "changeable": 0
-    },
-    {
       "key": "com.iduanju.hp.popkontv-recording",
       "name": "PopkonTV 录播",
       "api": "https://gh-proxy.org/https://raw.githubusercontent.com/sudq666/idj-fongmi/main/spiders/com.iduanju.hp.popkontv-recording.js",
-      "type": 3,
-      "searchable": 1,
-      "quickSearch": 1,
-      "changeable": 0
-    },
-    {
-      "key": "com.idj.bundled.pornhub",
-      "name": "Pornhub",
-      "api": "https://gh-proxy.org/https://raw.githubusercontent.com/sudq666/idj-fongmi/main/spiders/com.idj.bundled.pornhub.js",
-      "type": 3,
-      "searchable": 1,
-      "quickSearch": 1,
-      "changeable": 0
-    },
-    {
-      "key": "com.idj.bundled.redtube",
-      "name": "RedTube",
-      "api": "https://gh-proxy.org/https://raw.githubusercontent.com/sudq666/idj-fongmi/main/spiders/com.idj.bundled.redtube.js",
-      "type": 3,
-      "searchable": 1,
-      "quickSearch": 1,
-      "changeable": 0
-    },
-    {
-      "key": "com.iduanju.hp.rule34video",
-      "name": "Rule34Video",
-      "api": "https://gh-proxy.org/https://raw.githubusercontent.com/sudq666/idj-fongmi/main/spiders/com.iduanju.hp.rule34video.js",
       "type": 3,
       "searchable": 1,
       "quickSearch": 1,
@@ -343,96 +118,6 @@
       "changeable": 0
     },
     {
-      "key": "com.iduanju.hp.spankbang",
-      "name": "SpankBang",
-      "api": "https://gh-proxy.org/https://raw.githubusercontent.com/sudq666/idj-fongmi/main/spiders/com.iduanju.hp.spankbang.js",
-      "type": 3,
-      "searchable": 1,
-      "quickSearch": 1,
-      "changeable": 0
-    },
-    {
-      "key": "com.iduanju.hp.supjav",
-      "name": "SupJav",
-      "api": "https://gh-proxy.org/https://raw.githubusercontent.com/sudq666/idj-fongmi/main/spiders/com.iduanju.hp.supjav.js",
-      "type": 3,
-      "searchable": 1,
-      "quickSearch": 1,
-      "changeable": 0
-    },
-    {
-      "key": "com.iduanju.hp.thumbzilla",
-      "name": "Thumbzilla",
-      "api": "https://gh-proxy.org/https://raw.githubusercontent.com/sudq666/idj-fongmi/main/spiders/com.iduanju.hp.thumbzilla.js",
-      "type": 3,
-      "searchable": 1,
-      "quickSearch": 1,
-      "changeable": 0
-    },
-    {
-      "key": "com.iduanju.hp.tubesafari",
-      "name": "TubeSafari",
-      "api": "https://gh-proxy.org/https://raw.githubusercontent.com/sudq666/idj-fongmi/main/spiders/com.iduanju.hp.tubesafari.js",
-      "type": 3,
-      "searchable": 1,
-      "quickSearch": 1,
-      "changeable": 0
-    },
-    {
-      "key": "com.idj.bundled.xnxx",
-      "name": "XNXX",
-      "api": "https://gh-proxy.org/https://raw.githubusercontent.com/sudq666/idj-fongmi/main/spiders/com.idj.bundled.xnxx.js",
-      "type": 3,
-      "searchable": 1,
-      "quickSearch": 1,
-      "changeable": 0
-    },
-    {
-      "key": "com.idj.bundled.xvideos",
-      "name": "XVideos",
-      "api": "https://gh-proxy.org/https://raw.githubusercontent.com/sudq666/idj-fongmi/main/spiders/com.idj.bundled.xvideos.js",
-      "type": 3,
-      "searchable": 1,
-      "quickSearch": 1,
-      "changeable": 0
-    },
-    {
-      "key": "com.iduanju.hp.xlovecam",
-      "name": "XloveCam",
-      "api": "https://gh-proxy.org/https://raw.githubusercontent.com/sudq666/idj-fongmi/main/spiders/com.iduanju.hp.xlovecam.js",
-      "type": 3,
-      "searchable": 1,
-      "quickSearch": 1,
-      "changeable": 0
-    },
-    {
-      "key": "com.idj.bundled.youporn",
-      "name": "YouPorn",
-      "api": "https://gh-proxy.org/https://raw.githubusercontent.com/sudq666/idj-fongmi/main/spiders/com.idj.bundled.youporn.js",
-      "type": 3,
-      "searchable": 1,
-      "quickSearch": 1,
-      "changeable": 0
-    },
-    {
-      "key": "com.iduanju.hp.ixxx",
-      "name": "iXXX",
-      "api": "https://gh-proxy.org/https://raw.githubusercontent.com/sudq666/idj-fongmi/main/spiders/com.iduanju.hp.ixxx.js",
-      "type": 3,
-      "searchable": 1,
-      "quickSearch": 1,
-      "changeable": 0
-    },
-    {
-      "key": "com.iduanju.hp.xhamster",
-      "name": "xHamster",
-      "api": "https://gh-proxy.org/https://raw.githubusercontent.com/sudq666/idj-fongmi/main/spiders/com.iduanju.hp.xhamster.js",
-      "type": 3,
-      "searchable": 1,
-      "quickSearch": 1,
-      "changeable": 0
-    },
-    {
       "key": "com.iduanju.video.thdh",
       "name": "探花视频",
       "api": "https://gh-proxy.org/https://raw.githubusercontent.com/sudq666/idj-fongmi/main/spiders/com.iduanju.video.thdh.js",
@@ -445,15 +130,6 @@
       "key": "com.iduanju.video.kanju",
       "name": "看剧AI",
       "api": "https://gh-proxy.org/https://raw.githubusercontent.com/sudq666/idj-fongmi/main/spiders/com.iduanju.video.kanju.js",
-      "type": 3,
-      "searchable": 1,
-      "quickSearch": 1,
-      "changeable": 0
-    },
-    {
-      "key": "com.iduanju.video.kanju.adult",
-      "name": "看剧AI · 午夜剧场",
-      "api": "https://gh-proxy.org/https://raw.githubusercontent.com/sudq666/idj-fongmi/main/spiders/com.iduanju.video.kanju.adult.js",
       "type": 3,
       "searchable": 1,
       "quickSearch": 1,

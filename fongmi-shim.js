@@ -460,6 +460,7 @@ function __wrapCore(nodes, indexed) {
   const w = {
     length: list.length,
     select: (s) => __wrap(__selectNodes(list.length ? list[0] : { children: [] }, s)),
+    selectFirst: (s) => __wrapCore(__selectNodes(list.length ? list[0] : { children: [] }, s).slice(0, 1), false),
     find: (s) => __wrap(__selectNodes(list.length ? list[0] : { children: [] }, s)),
     attr: (k) => (first() && k ? first().attrs[String(k).toLowerCase()] : undefined),
     text: () => list.map(__nodeText).join(''),
@@ -471,6 +472,11 @@ function __wrapCore(nodes, indexed) {
     get: (i) => i == null ? list : (list[i] ? __wrap([list[i]]) : __wrap([])),
     toArray: () => list,
   };
+  w.map = (fn) => list.map((n, i) => fn(__wrapCore([n], false), i));
+  w.forEach = (fn) => { list.forEach((n, i) => fn(__wrapCore([n], false), i)); };
+  w.filter = (fn) => __wrapCore(list.filter((n, i) => fn(__wrapCore([n], false), i)), indexed);
+  w.slice = (a, b) => __wrapCore(list.slice(a, b), indexed);
+  w[Symbol.iterator] = function* () { for (const n of list) yield __wrapCore([n], false); };
   if (indexed) for (let i = 0; i < list.length; i++) w[i] = __wrapCore([list[i]], false);
   return w;
 }

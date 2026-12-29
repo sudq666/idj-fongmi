@@ -1,0 +1,260 @@
+{
+  "date": "2026-12-29",
+  "total": 52,
+  "kept": 16,
+  "removed": [
+    {
+      "name": "Pornhub Shorties",
+      "key": "com.iduanju.hp.shorties",
+      "direct": true,
+      "proxy": true,
+      "reason": "非亚洲片源"
+    },
+    {
+      "name": "RedGifs",
+      "key": "com.iduanju.hp.redgifs",
+      "direct": true,
+      "proxy": true,
+      "reason": "非亚洲片源"
+    },
+    {
+      "name": "SUB影视",
+      "key": "com.pojiaai.subvod",
+      "direct": false,
+      "proxy": false,
+      "reason": "挂代理与直连均无法播放（ HTTP 403）"
+    },
+    {
+      "name": "SWAG 短视频",
+      "key": "com.iduanju.hp.swag-shortvideo",
+      "direct": false,
+      "proxy": false,
+      "reason": "挂代理与直连均无法播放（play 短视频数据无效）"
+    },
+    {
+      "name": "Tik.porn",
+      "key": "com.iduanju.hp.tikporn",
+      "direct": false,
+      "proxy": false,
+      "reason": "挂代理与直连均无法播放（ 短视频请求失败）"
+    },
+    {
+      "name": "短剧TV",
+      "key": "com.pojiaai.duanjutv",
+      "direct": false,
+      "proxy": false,
+      "reason": "挂代理与直连均无法播放（ fetch failed）"
+    },
+    {
+      "name": "短剧剧",
+      "key": "com.pojiaai.duanjujui",
+      "direct": false,
+      "proxy": false,
+      "reason": "挂代理与直连均无法播放（ The operation was aborted due to timeout）"
+    },
+    {
+      "name": "超短剧",
+      "key": "com.iduanju.shanekids",
+      "direct": false,
+      "proxy": false,
+      "reason": "挂代理与直连均无法播放（STREAM_FAIL ）"
+    },
+    {
+      "name": "123AV",
+      "key": "com.iduanju.hp.av123",
+      "direct": false,
+      "proxy": false,
+      "reason": "挂代理与直连均无法播放（ 123AV HTTP {value0}）"
+    },
+    {
+      "name": "911爆料",
+      "key": "com.idj.911bl",
+      "direct": false,
+      "proxy": false,
+      "reason": "挂代理与直连均无法播放（ 首页没有可用内容）"
+    },
+    {
+      "name": "91Porn",
+      "key": "com.idj.bundled.91porn",
+      "direct": false,
+      "proxy": false,
+      "reason": "挂代理与直连均无法播放（ doc.select(...).some is not a function）"
+    },
+    {
+      "name": "CAM4",
+      "key": "com.iduanju.hp.cam4",
+      "direct": true,
+      "proxy": true,
+      "reason": "非亚洲片源"
+    },
+    {
+      "name": "Eporner",
+      "key": "com.idj.bundled.eporner",
+      "direct": true,
+      "proxy": true,
+      "reason": "非亚洲片源"
+    },
+    {
+      "name": "EroASMR",
+      "key": "com.iduanju.hp.eroasmr",
+      "direct": true,
+      "proxy": true,
+      "reason": "非亚洲片源"
+    },
+    {
+      "name": "HQPorner",
+      "key": "com.idj.bundled.hqporner",
+      "direct": false,
+      "proxy": false,
+      "reason": "挂代理与直连均无法播放（ HTTP 403）"
+    },
+    {
+      "name": "Hanime.tv",
+      "key": "com.iduanju.hp.hanime",
+      "direct": false,
+      "proxy": false,
+      "reason": "挂代理与直连均无法播放（detail HTTP {status}）"
+    },
+    {
+      "name": "Hanime1",
+      "key": "com.idj.bundled.hanime1",
+      "direct": false,
+      "proxy": false,
+      "reason": "挂代理与直连均无法播放（ HTTP 403）"
+    },
+    {
+      "name": "HentaiHaven",
+      "key": "com.iduanju.hp.hentaihaven",
+      "direct": false,
+      "proxy": false,
+      "reason": "挂代理与直连均无法播放（ HentaiHaven 请求失败）"
+    },
+    {
+      "name": "Iwara",
+      "key": "com.iduanju.hp.iwara",
+      "direct": false,
+      "proxy": false,
+      "reason": "挂代理与直连均无法播放（ Iwara 请求失败）"
+    },
+    {
+      "name": "Jable",
+      "key": "com.idj.bundled.jable",
+      "direct": false,
+      "proxy": false,
+      "reason": "挂代理与直连均无法播放（ HTTP 403）"
+    },
+    {
+      "name": "KoreanBJ.club 录播",
+      "key": "com.iduanju.hp.koreanbj-recording",
+      "direct": false,
+      "proxy": false,
+      "reason": "挂代理与直连均无法播放（ 录播请求失败）"
+    },
+    {
+      "name": "MissAV",
+      "key": "com.idj.bundled.missav",
+      "direct": false,
+      "proxy": false,
+      "reason": "挂代理与直连均无法播放（ NO_ITEMS）"
+    },
+    {
+      "name": "Pornhub",
+      "key": "com.idj.bundled.pornhub",
+      "direct": true,
+      "proxy": true,
+      "reason": "非亚洲片源"
+    },
+    {
+      "name": "RedTube",
+      "key": "com.idj.bundled.redtube",
+      "direct": true,
+      "proxy": true,
+      "reason": "非亚洲片源"
+    },
+    {
+      "name": "Rule34Video",
+      "key": "com.iduanju.hp.rule34video",
+      "direct": false,
+      "proxy": false,
+      "reason": "挂代理与直连均无法播放（ fetch failed）"
+    },
+    {
+      "name": "SpankBang",
+      "key": "com.iduanju.hp.spankbang",
+      "direct": false,
+      "proxy": false,
+      "reason": "挂代理与直连均无法播放（ HTTP {status}）"
+    },
+    {
+      "name": "SupJav",
+      "key": "com.iduanju.hp.supjav",
+      "direct": false,
+      "proxy": false,
+      "reason": "挂代理与直连均无法播放（ SupJav HTTP {value0}）"
+    },
+    {
+      "name": "Thumbzilla",
+      "key": "com.iduanju.hp.thumbzilla",
+      "direct": true,
+      "proxy": true,
+      "reason": "非亚洲片源"
+    },
+    {
+      "name": "TubeSafari",
+      "key": "com.iduanju.hp.tubesafari",
+      "direct": true,
+      "proxy": true,
+      "reason": "非亚洲片源"
+    },
+    {
+      "name": "XNXX",
+      "key": "com.idj.bundled.xnxx",
+      "direct": true,
+      "proxy": true,
+      "reason": "非亚洲片源"
+    },
+    {
+      "name": "XVideos",
+      "key": "com.idj.bundled.xvideos",
+      "direct": true,
+      "proxy": true,
+      "reason": "非亚洲片源"
+    },
+    {
+      "name": "XloveCam",
+      "key": "com.iduanju.hp.xlovecam",
+      "direct": false,
+      "proxy": false,
+      "reason": "挂代理与直连均无法播放（ fetch failed）"
+    },
+    {
+      "name": "YouPorn",
+      "key": "com.idj.bundled.youporn",
+      "direct": false,
+      "proxy": true,
+      "reason": "非亚洲片源"
+    },
+    {
+      "name": "iXXX",
+      "key": "com.iduanju.hp.ixxx",
+      "direct": false,
+      "proxy": false,
+      "reason": "挂代理与直连均无法播放（ 成人视频请求失败）"
+    },
+    {
+      "name": "xHamster",
+      "key": "com.iduanju.hp.xhamster",
+      "direct": false,
+      "proxy": false,
+      "reason": "挂代理与直连均无法播放（play 媒体数据无效）"
+    },
+    {
+      "name": "看剧AI · 午夜剧场",
+      "key": "com.iduanju.video.kanju.adult",
+      "direct": false,
+      "proxy": false,
+      "reason": "挂代理与直连均无法播放（ 需要登录后进入午夜剧场）"
+    }
+  ],
+  "keep": {}
+}

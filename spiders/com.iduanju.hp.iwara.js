@@ -186,115 +186,140 @@ const __INV = new Uint8Array(256); for (let i = 0; i < 256; i++) __INV[__SBOX[i]
 const __RCON = [0x01,0x02,0x04,0x08,0x10,0x20,0x40,0x80,0x1b,0x36,0x6c,0xd8,0xab,0x4d];
 function __xt(a) { return ((a << 1) ^ (a & 0x80 ? 0x1b : 0)) & 0xff; }
 function __aesKey(key, nk) {
-  const nr = nk + 6, w = new Uint8Array(16 * (nr + 1));
-  w.set(key);
+  const nr = nk + 6, rk = new Uint32Array(4 * (nr + 1));
+  for (let i = 0; i < key.length; i += 4) rk[i >> 2] = (key[i] << 24) | (key[i + 1] << 16) | (key[i + 2] << 8) | key[i + 3];
   for (let i = nk; i < 4 * (nr + 1); i++) {
-    let t = w.slice((i - 1) * 4, i * 4);
-    if (i % nk === 0) {
-      t = [__SBOX[t[1]] ^ __RCON[i / nk - 1], __SBOX[t[2]], __SBOX[t[3]], __SBOX[t[0]]];
-    } else if (nk > 6 && i % nk === 4) t = t.map(x => __SBOX[x]);
-    for (let j = 0; j < 4; j++) w[i * 4 + j] = w[(i - nk) * 4 + j] ^ t[j];
+    let t = rk[i - 1];
+    if (i % nk === 0) t = ((__SBOX[(t >>> 16) & 255] << 24) ^ (__RCON[i / nk - 1] << 24)) | (__SBOX[(t >>> 8) & 255] << 16) | (__SBOX[t & 255] << 8) | __SBOX[(t >>> 24) & 255];
+    else if (nk > 6 && i % nk === 4) t = (__SBOX[(t >>> 24) & 255] << 24) | (__SBOX[(t >>> 16) & 255] << 16) | (__SBOX[(t >>> 8) & 255] << 8) | __SBOX[t & 255];
+    rk[i] = (rk[i - nk] ^ t) >>> 0;
   }
-  return { w, nr };
+  return { rk, nr };
 }
-function __aesBlock(block, w, nr, decrypt) {
-  const s = Array.from(block);
-  const addRound = (r) => { for (let i = 0; i < 16; i++) s[i] ^= w[r * 16 + i]; };
-  if (!decrypt) {
-    addRound(0);
-    for (let r = 1; r <= nr; r++) {
-      for (let i = 0; i < 16; i++) s[i] = __SBOX[s[i]];
-      const t = s.slice();
-      for (let c = 0; c < 4; c++) {
-        s[c * 4]     = t[c * 4];
-        s[c * 4 + 1] = t[((c + 1) % 4) * 4 + 1];
-        s[c * 4 + 2] = t[((c + 2) % 4) * 4 + 2];
-        s[c * 4 + 3] = t[((c + 3) % 4) * 4 + 3];
-      }
-      if (r < nr) {
-        const u = s.slice();
-        for (let c = 0; c < 4; c++) {
-          const a = u[c * 4], b = u[c * 4 + 1], d = u[c * 4 + 2], e = u[c * 4 + 3];
-          s[c * 4]     = __xt(a ^ b) ^ b ^ d ^ e;
-          s[c * 4 + 1] = a ^ __xt(b ^ d) ^ d ^ e;
-          s[c * 4 + 2] = a ^ b ^ __xt(d ^ e) ^ e;
-          s[c * 4 + 3] = a ^ b ^ d ^ __xt(e ^ a);
-        }
-      }
-      addRound(r);
-    }
-  } else {
-    const gf = (x, y) => { let r = 0; for (let k = 0; k < 8; k++) { if (y & 1) r ^= x; x = __xt(x); y >>= 1; } return r; };
-    const invMix = () => {
-      const u = s.slice();
-      for (let c = 0; c < 4; c++) {
-        const a = u[c * 4], b = u[c * 4 + 1], d = u[c * 4 + 2], e = u[c * 4 + 3];
-        s[c * 4]     = gf(a, 14) ^ gf(b, 11) ^ gf(d, 13) ^ gf(e, 9);
-        s[c * 4 + 1] = gf(a, 9)  ^ gf(b, 14) ^ gf(d, 11) ^ gf(e, 13);
-        s[c * 4 + 2] = gf(a, 13) ^ gf(b, 9)  ^ gf(d, 14) ^ gf(e, 11);
-        s[c * 4 + 3] = gf(a, 11) ^ gf(b, 13) ^ gf(d, 9)  ^ gf(e, 14);
-      }
-    };
-    const invShift = () => {
-      const t = s.slice();
-      for (let c = 0; c < 4; c++) {
-        s[c * 4]     = t[c * 4];
-        s[c * 4 + 1] = t[((c + 3) % 4) * 4 + 1];
-        s[c * 4 + 2] = t[((c + 2) % 4) * 4 + 2];
-        s[c * 4 + 3] = t[((c + 1) % 4) * 4 + 3];
-      }
-    };
-    for (let r = nr; r >= 1; r--) {
-      addRound(r);
-      if (r < nr) invMix();
-      invShift();
-      for (let i = 0; i < 16; i++) s[i] = __INV[s[i]];
-    }
-    addRound(0);
+function __aesKeyDec(key, nk) {
+  const { rk, nr } = __aesKey(key, nk);
+  const drk = new Uint32Array(rk.length);
+  const gf = (x, y) => { let r = 0; for (let i = 0; i < 8; i++) { if (y & 1) r ^= x; x = __xt(x); y >>= 1; } return r; };
+  const invWord = (w) => {
+    const a = (w >>> 24) & 255, b = (w >>> 16) & 255, c = (w >>> 8) & 255, d = w & 255;
+    return ((gf(a,14) ^ gf(b,11) ^ gf(c,13) ^ gf(d,9)) << 24) |
+           ((gf(a,9) ^ gf(b,14) ^ gf(c,11) ^ gf(d,13)) << 16) |
+           ((gf(a,13) ^ gf(b,9) ^ gf(c,14) ^ gf(d,11)) << 8) |
+           (gf(a,11) ^ gf(b,13) ^ gf(c,9) ^ gf(d,14));
+  };
+  drk.set(rk);
+  for (let r = 1; r < nr; r++) for (let c = 0; c < 4; c++) drk[r * 4 + c] = invWord(rk[r * 4 + c]);
+  return { rk: drk, nr };
+}
+const __TD = new Uint32Array(1024);
+(function(){
+  const xt = (a) => ((a << 1) ^ (a & 0x80 ? 0x1b : 0)) & 255;
+  const mul = (a, b) => { let r = 0; for (let i = 0; i < 8; i++) { if (b & 1) r ^= a; a = xt(a); b >>= 1; } return r; };
+  for (let x = 0; x < 256; x++) {
+    const y = __INV[x];
+    const a = mul(y, 14), b = mul(y, 9), c = mul(y, 13), d = mul(y, 11);
+    __TD[x * 4]     = (a << 24) | (b << 16) | (c << 8) | d;
+    __TD[x * 4 + 1] = (d << 24) | (a << 16) | (b << 8) | c;
+    __TD[x * 4 + 2] = (c << 24) | (d << 16) | (a << 8) | b;
+    __TD[x * 4 + 3] = (b << 24) | (c << 16) | (d << 8) | a;
   }
-  return new Uint8Array(s);
+})();
+// 原地解密 16 字节块（列主序 4 个 32 位字），CBC 需外部异或前一块
+function __aesDecBlock(data, off, rk, nr) {
+  let s0 = (data[off] << 24) | (data[off + 1] << 16) | (data[off + 2] << 8) | data[off + 3];
+  let s1 = (data[off + 4] << 24) | (data[off + 5] << 16) | (data[off + 6] << 8) | data[off + 7];
+  let s2 = (data[off + 8] << 24) | (data[off + 9] << 16) | (data[off + 10] << 8) | data[off + 11];
+  let s3 = (data[off + 12] << 24) | (data[off + 13] << 16) | (data[off + 14] << 8) | data[off + 15];
+  s0 ^= rk[nr * 4]; s1 ^= rk[nr * 4 + 1]; s2 ^= rk[nr * 4 + 2]; s3 ^= rk[nr * 4 + 3];
+  for (let r = nr - 1; r >= 1; r--) {
+    const t0 = __TD[(s0 >>> 24) * 4] ^ __TD[((s3 >>> 16) & 255) * 4 + 1] ^ __TD[((s2 >>> 8) & 255) * 4 + 2] ^ __TD[(s1 & 255) * 4 + 3] ^ rk[r * 4];
+    const t1 = __TD[(s1 >>> 24) * 4] ^ __TD[((s0 >>> 16) & 255) * 4 + 1] ^ __TD[((s3 >>> 8) & 255) * 4 + 2] ^ __TD[(s2 & 255) * 4 + 3] ^ rk[r * 4 + 1];
+    const t2 = __TD[(s2 >>> 24) * 4] ^ __TD[((s1 >>> 16) & 255) * 4 + 1] ^ __TD[((s0 >>> 8) & 255) * 4 + 2] ^ __TD[(s3 & 255) * 4 + 3] ^ rk[r * 4 + 2];
+    const t3 = __TD[(s3 >>> 24) * 4] ^ __TD[((s2 >>> 16) & 255) * 4 + 1] ^ __TD[((s1 >>> 8) & 255) * 4 + 2] ^ __TD[(s0 & 255) * 4 + 3] ^ rk[r * 4 + 3];
+    s0 = t0; s1 = t1; s2 = t2; s3 = t3;
+  }
+  const p0 = (__INV[(s0 >>> 24) & 255] << 24) | (__INV[(s3 >>> 16) & 255] << 16) | (__INV[(s2 >>> 8) & 255] << 8) | __INV[s1 & 255];
+  const p1 = (__INV[(s1 >>> 24) & 255] << 24) | (__INV[(s0 >>> 16) & 255] << 16) | (__INV[(s3 >>> 8) & 255] << 8) | __INV[s2 & 255];
+  const p2 = (__INV[(s2 >>> 24) & 255] << 24) | (__INV[(s1 >>> 16) & 255] << 16) | (__INV[(s0 >>> 8) & 255] << 8) | __INV[s3 & 255];
+  const p3 = (__INV[(s3 >>> 24) & 255] << 24) | (__INV[(s2 >>> 16) & 255] << 16) | (__INV[(s1 >>> 8) & 255] << 8) | __INV[s0 & 255];
+  data[off] = (p0 ^ rk[0]) >>> 24; data[off + 1] = (p0 ^ rk[0]) >>> 16 & 255; data[off + 2] = (p0 ^ rk[0]) >>> 8 & 255; data[off + 3] = (p0 ^ rk[0]) & 255;
+  data[off + 4] = (p1 ^ rk[1]) >>> 24; data[off + 5] = (p1 ^ rk[1]) >>> 16 & 255; data[off + 6] = (p1 ^ rk[1]) >>> 8 & 255; data[off + 7] = (p1 ^ rk[1]) & 255;
+  data[off + 8] = (p2 ^ rk[2]) >>> 24; data[off + 9] = (p2 ^ rk[2]) >>> 16 & 255; data[off + 10] = (p2 ^ rk[2]) >>> 8 & 255; data[off + 11] = (p2 ^ rk[2]) & 255;
+  data[off + 12] = (p3 ^ rk[3]) >>> 24; data[off + 13] = (p3 ^ rk[3]) >>> 16 & 255; data[off + 14] = (p3 ^ rk[3]) >>> 8 & 255; data[off + 15] = (p3 ^ rk[3]) & 255;
+}
+const __TE = new Uint32Array(1024);
+(function(){
+  const xt = (x) => ((x << 1) ^ (x & 0x80 ? 0x1b : 0)) & 255;
+  const mul = (a, b) => { let r = 0; for (let i = 0; i < 8; i++) { if (b & 1) r ^= a; a = xt(a); b >>= 1; } return r; };
+  for (let x = 0; x < 256; x++) {
+    const y = __SBOX[x], a2 = mul(y, 2), a3 = mul(y, 3);
+    __TE[x * 4]     = (a2 << 24) | (y << 16) | (y << 8) | a3;
+    __TE[x * 4 + 1] = (a3 << 24) | (a2 << 16) | (y << 8) | y;
+    __TE[x * 4 + 2] = (y << 24) | (a3 << 16) | (a2 << 8) | y;
+    __TE[x * 4 + 3] = (y << 24) | (y << 16) | (a3 << 8) | a2;
+  }
+})();
+function __aesEncBlock(data, off, rk, nr) {
+  let s0 = (data[off] << 24) | (data[off + 1] << 16) | (data[off + 2] << 8) | data[off + 3];
+  let s1 = (data[off + 4] << 24) | (data[off + 5] << 16) | (data[off + 6] << 8) | data[off + 7];
+  let s2 = (data[off + 8] << 24) | (data[off + 9] << 16) | (data[off + 10] << 8) | data[off + 11];
+  let s3 = (data[off + 12] << 24) | (data[off + 13] << 16) | (data[off + 14] << 8) | data[off + 15];
+  s0 ^= rk[0]; s1 ^= rk[1]; s2 ^= rk[2]; s3 ^= rk[3];
+  for (let r = 1; r < nr; r++) {
+    const t0 = __TE[(s0 >>> 24) * 4] ^ __TE[((s1 >>> 16) & 255) * 4 + 1] ^ __TE[((s2 >>> 8) & 255) * 4 + 2] ^ __TE[(s3 & 255) * 4 + 3] ^ rk[r * 4];
+    const t1 = __TE[(s1 >>> 24) * 4] ^ __TE[((s2 >>> 16) & 255) * 4 + 1] ^ __TE[((s3 >>> 8) & 255) * 4 + 2] ^ __TE[(s0 & 255) * 4 + 3] ^ rk[r * 4 + 1];
+    const t2 = __TE[(s2 >>> 24) * 4] ^ __TE[((s3 >>> 16) & 255) * 4 + 1] ^ __TE[((s0 >>> 8) & 255) * 4 + 2] ^ __TE[(s1 & 255) * 4 + 3] ^ rk[r * 4 + 2];
+    const t3 = __TE[(s3 >>> 24) * 4] ^ __TE[((s0 >>> 16) & 255) * 4 + 1] ^ __TE[((s1 >>> 8) & 255) * 4 + 2] ^ __TE[(s2 & 255) * 4 + 3] ^ rk[r * 4 + 3];
+    s0 = t0; s1 = t1; s2 = t2; s3 = t3;
+  }
+  const o0 = (__SBOX[(s0 >>> 24) & 255] << 24) | (__SBOX[(s1 >>> 16) & 255] << 16) | (__SBOX[(s2 >>> 8) & 255] << 8) | __SBOX[s3 & 255];
+  const o1 = (__SBOX[(s1 >>> 24) & 255] << 24) | (__SBOX[(s2 >>> 16) & 255] << 16) | (__SBOX[(s3 >>> 8) & 255] << 8) | __SBOX[s0 & 255];
+  const o2 = (__SBOX[(s2 >>> 24) & 255] << 24) | (__SBOX[(s3 >>> 16) & 255] << 16) | (__SBOX[(s0 >>> 8) & 255] << 8) | __SBOX[s1 & 255];
+  const o3 = (__SBOX[(s3 >>> 24) & 255] << 24) | (__SBOX[(s0 >>> 16) & 255] << 16) | (__SBOX[(s1 >>> 8) & 255] << 8) | __SBOX[s2 & 255];
+  const r = nr * 4, v = [o0 ^ rk[r], o1 ^ rk[r + 1], o2 ^ rk[r + 2], o3 ^ rk[r + 3]];
+  for (let i = 0; i < 4; i++) { data[off + i * 4] = v[i] >>> 24; data[off + i * 4 + 1] = (v[i] >>> 16) & 255; data[off + i * 4 + 2] = (v[i] >>> 8) & 255; data[off + i * 4 + 3] = v[i] & 255; }
 }
 function __aes(o) {
-  const p = o || {}, dec = String(p.op || 'decrypt') === 'decrypt';
-  const mode = String(p.mode || 'cbc').toLowerCase();
-  const key = __bytes(p.key, p.keyEncoding === 'hex' ? 'hex' : 'utf8');
-  const nk = key.length / 4; if (nk !== 4 && nk !== 6 && nk !== 8) throw new Error('bad aes key');
-  const { w, nr } = __aesKey(key, nk);
+  const p = o || {}, dec = String(p.op || "decrypt") === "decrypt";
+  const mode = String(p.mode || "cbc").toLowerCase();
+  const key = __bytes(p.key, p.keyEncoding === "hex" ? "hex" : "utf8");
+  const nk = key.length / 4; if (nk !== 4 && nk !== 6 && nk !== 8) throw new Error("bad aes key");
+  const { rk, nr } = dec ? __aesKeyDec(key, nk) : __aesKey(key, nk);
   let data = __bytes(p.data, p.in);
-  let iv = p.iv ? __bytes(p.iv, p.ivEncoding === 'hex' ? 'hex' : 'utf8') : new Uint8Array(16);
+  let iv = p.iv ? __bytes(p.iv, p.ivEncoding === "hex" ? "hex" : "utf8") : new Uint8Array(16);
   if (iv.length < 16) { const t = new Uint8Array(16); t.set(iv); iv = t; }
-  let out = new Uint8Array(0);
-  if (mode === 'ecb') {
-    for (let off = 0; off + 16 <= data.length; off += 16) {
-      const b = __aesBlock(data.subarray(off, off + 16), w, nr, dec);
-      const n = new Uint8Array(out.length + 16); n.set(out); n.set(b, out.length); out = n;
+  const full = new Uint8Array(Math.floor(data.length / 16) * 16), out = new Uint8Array(full.length);
+  full.set(data.subarray(0, full.length));
+  if (mode === "ecb") {
+    for (let off = 0; off < full.length; off += 16) {
+      out.set(full.subarray(off, off + 16), off);
+      if (dec) __aesDecBlock(out, off, rk, nr); else __aesEncBlock(out, off, rk, nr);
     }
   } else {
-    let prev = dec ? __bytes(p.iv || p.ivBase64 || '0000000000000000', p.ivEncoding === 'hex' ? 'hex' : 'utf8').slice(0, 16) : iv.slice(0, 16);
-    if (prev.length < 16) { const t = new Uint8Array(16); t.set(prev); prev = t; }
-    for (let off = 0; off + 16 <= data.length; off += 16) {
-      const chunk = data.subarray(off, off + 16);
-      if (!dec) {
-        const b = new Uint8Array(16);
-        for (let i = 0; i < 16; i++) b[i] = chunk[i] ^ prev[i];
-        const enc = __aesBlock(b, w, nr, false);
-        out = __concat(out, enc); prev = enc;
+    let prev = iv.slice(0, 16);
+    for (let off = 0; off < full.length; off += 16) {
+      if (dec) {
+        out.set(full.subarray(off, off + 16), off);
+        __aesDecBlock(out, off, rk, nr);
+        for (let i = 0; i < 16; i++) out[off + i] ^= prev[i];
+        prev = full.subarray(off, off + 16);
       } else {
-        const decb = __aesBlock(chunk, w, nr, true);
-        const b = new Uint8Array(16);
-        for (let i = 0; i < 16; i++) b[i] = decb[i] ^ prev[i];
-        out = __concat(out, b); prev = chunk;
+        const blk = new Uint8Array(16);
+        for (let i = 0; i < 16; i++) blk[i] = full[off + i] ^ prev[i];
+        __aesEncBlock(blk, 0, rk, nr);
+        out.set(blk, off); prev = blk;
       }
     }
   }
-  if (dec && String(p.padding || 'pkcs7') !== 'none' && out.length) {
+  if (dec && String(p.padding || "pkcs7") !== "none" && out.length) {
     const pad = out[out.length - 1];
-    if (pad > 0 && pad <= 16) out = out.subarray(0, out.length - pad);
-  } else if (!dec && String(p.padding || 'pkcs7') !== 'none') {
+    if (pad > 0 && pad <= 16) return __enc(out.subarray(0, out.length - pad), p.out || "utf8");
+  } else if (!dec && String(p.padding || "pkcs7") !== "none") {
     const pad = 16 - (out.length % 16), t = new Uint8Array(out.length + pad);
-    t.set(out); for (let i = out.length; i < t.length; i++) t[i] = pad; out = t;
+    t.set(out); for (let i = out.length; i < t.length; i++) t[i] = pad;
+    return __enc(t, p.out || "base64");
   }
-  return __enc(out, p.out || (dec ? 'utf8' : 'base64'));
+  return __enc(out, p.out || (dec ? "utf8" : "base64"));
 }
 function __concat(a, b) { const n = new Uint8Array(a.length + b.length); n.set(a); n.set(b, a.length); return n; }
 
@@ -533,29 +558,27 @@ function __transformImage(bytes, tf) {
       for (let i = 0; i < limit; i++) out[i] ^= key[i % key.length];
       return out;
     }
-    if (tf.type === 'aes') {
-      const mode = String(tf.mode || 'cbc').toLowerCase();
-      const key = __bytes(tf.key, tf.keyEncoding === 'hex' ? 'hex' : 'utf8');
+    if (tf.type === "aes") {
+      const mode = String(tf.mode || "cbc").toLowerCase();
+      const key = __bytes(tf.key, tf.keyEncoding === "hex" ? "hex" : "utf8");
       const nk = key.length / 4;
       if (nk !== 4 && nk !== 6 && nk !== 8) return bytes;
-      const { w, nr } = __aesKey(key, nk);
-      const iv = __bytes(tf.iv || '0000000000000000', tf.ivEncoding === 'hex' ? 'hex' : 'utf8');
+      const { rk, nr } = __aesKeyDec(key, nk);
+      const iv = __bytes(tf.iv || "0000000000000000", tf.ivEncoding === "hex" ? "hex" : "utf8");
       let prev = iv.slice(0, 16);
       if (prev.length < 16) { const t = new Uint8Array(16); t.set(prev); prev = t; }
-      const out = new Uint8Array(bytes.length);
-      if (mode === 'ecb') {
-        for (let off = 0; off + 16 <= bytes.length; off += 16) {
-          out.set(__aesBlock(bytes.subarray(off, off + 16), w, nr, true), off);
-        }
+      const out = new Uint8Array(bytes.slice(0, Math.floor(bytes.length / 16) * 16));
+      if (mode === "ecb") {
+        for (let off = 0; off < out.length; off += 16) { out.set(bytes.subarray(off, off + 16), off); __aesDecBlock(out, off, rk, nr); }
       } else {
-        for (let off = 0; off + 16 <= bytes.length; off += 16) {
-          const chunk = bytes.subarray(off, off + 16);
-          const dec = __aesBlock(chunk, w, nr, true);
-          for (let i = 0; i < 16; i++) out[off + i] = dec[i] ^ prev[i];
-          prev = chunk;
+        for (let off = 0; off < out.length; off += 16) {
+          out.set(bytes.subarray(off, off + 16), off);
+          __aesDecBlock(out, off, rk, nr);
+          for (let i = 0; i < 16; i++) out[off + i] ^= prev[i];
+          prev = bytes.subarray(off, off + 16);
         }
       }
-      return String(tf.padding || 'none') === 'none' ? out : __stripPad(out);
+      return String(tf.padding || "none") === "none" ? out : __stripPad(out);
     }
   } catch (e) {}
   return bytes;
@@ -2792,13 +2815,22 @@ const __PLUGIN__ = __IDJ_TYPE === 'comic'
 
 
 export default class IdjSpider extends Spider {
-  async homeContent(filter) {
+  __homeCache = null;
+  __homeTime = 0;
+  async __getHome() {
+    if (this.__homeCache && Date.now() - this.__homeTime < 60000) return this.__homeCache;
     const r = await __PLUGIN__.home();
+    this.__homeCache = r;
+    this.__homeTime = Date.now();
+    return r;
+  }
+  async homeContent(filter) {
+    const r = await this.__getHome();
     const cls = (r && r.categories || []).map(c => ({ type_id: String(c.id), type_name: String(c.name) }));
     return { class: cls.length ? cls : [{ type_id: '__home', type_name: '首页' }] };
   }
   async homeVideoContent() {
-    const r = await __PLUGIN__.home();
+    const r = await this.__getHome();
     return { list: (r && r.items || []).map(x => __card(x, '__home', '推荐')) };
   }
   async categoryContent(tid, pg, filter, extend) {
@@ -2873,7 +2905,7 @@ export default class IdjSpider extends Spider {
       if (tf && tf.type) bytes = __transformImage(bytes, tf);
       const mime = (tf && tf.type) ? __imageMime(bytes) : (r.contentType || __imageMime(bytes));
       const ab = (bytes.byteOffset === 0 && bytes.byteLength === bytes.buffer.byteLength) ? bytes.buffer : bytes.slice().buffer;
-      return [200, mime, ab, {}];
+      return [200, mime, ab, { 'Cache-Control': 'public, max-age=86400' }];
     } catch (e) {
       return [404, 'text/plain; charset=utf-8', String(e && e.message || e), {}];
     }

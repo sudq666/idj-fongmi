@@ -31,13 +31,22 @@ function __card(x, tid, tname) {
 
 const CLASS = `
 export default class IdjSpider extends Spider {
-  async homeContent(filter) {
+  __homeCache = null;
+  __homeTime = 0;
+  async __getHome() {
+    if (this.__homeCache && Date.now() - this.__homeTime < 60000) return this.__homeCache;
     const r = await __PLUGIN__.home();
+    this.__homeCache = r;
+    this.__homeTime = Date.now();
+    return r;
+  }
+  async homeContent(filter) {
+    const r = await this.__getHome();
     const cls = (r && r.categories || []).map(c => ({ type_id: String(c.id), type_name: String(c.name) }));
     return { class: cls.length ? cls : [{ type_id: '__home', type_name: '首页' }] };
   }
   async homeVideoContent() {
-    const r = await __PLUGIN__.home();
+    const r = await this.__getHome();
     return { list: (r && r.items || []).map(x => __card(x, '__home', '推荐')) };
   }
   async categoryContent(tid, pg, filter, extend) {
@@ -112,7 +121,7 @@ export default class IdjSpider extends Spider {
       if (tf && tf.type) bytes = __transformImage(bytes, tf);
       const mime = (tf && tf.type) ? __imageMime(bytes) : (r.contentType || __imageMime(bytes));
       const ab = (bytes.byteOffset === 0 && bytes.byteLength === bytes.buffer.byteLength) ? bytes.buffer : bytes.slice().buffer;
-      return [200, mime, ab, {}];
+      return [200, mime, ab, { 'Cache-Control': 'public, max-age=86400' }];
     } catch (e) {
       return [404, 'text/plain; charset=utf-8', String(e && e.message || e), {}];
     }

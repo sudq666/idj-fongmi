@@ -33,6 +33,18 @@ const CLASS = `
 export default class IdjSpider extends Spider {
   __homeCache = null;
   __homeTime = 0;
+  __cache = new Map();
+  async __cached(key, ttl, fn) {
+    const hit = this.__cache.get(key);
+    if (hit && Date.now() - hit.t < ttl) return hit.v;
+    const v = await fn();
+    this.__cache.set(key, { t: Date.now(), v });
+    if (this.__cache.size > 80) {
+      const now = Date.now();
+      for (const [k, e] of this.__cache) if (now - e.t > ttl) this.__cache.delete(k);
+    }
+    return v;
+  }
   async __getHome() {
     if (this.__homeCache && Date.now() - this.__homeTime < 60000) return this.__homeCache;
     const r = await __PLUGIN__.home();
@@ -52,18 +64,19 @@ export default class IdjSpider extends Spider {
   async categoryContent(tid, pg, filter, extend) {
     const id = (!tid || tid === '__home' || tid === 'home') ? '__home' : String(tid);
     const page = Number(pg) || 1;
-    const r = await __PLUGIN__.category({ id, page });
+    const r = await this.__cached('cat|' + id + '|' + page, 60000, () => __PLUGIN__.category({ id, page }));
     const items = (r && r.items || []).map(x => __card(x, id, ''));
     return { page, pagecount: r && r.hasMore ? page + 1 : page, limit: items.length || 30, total: r && r.hasMore ? 9999 : items.length, list: items };
   }
   async searchContent(key, quick, pg) {
     const page = Number(pg) || 1;
-    const r = await __PLUGIN__.search({ keyword: String(key || ''), page });
+    const kw = String(key || '');
+    const r = await this.__cached('search|' + kw + '|' + page, 120000, () => __PLUGIN__.search({ keyword: kw, page }));
     return { list: (r && r.items || []).map(x => __card(x, '', '')) };
   }
   async detailContent(ids) {
     const id = String(Array.isArray(ids) ? ids[0] : ids);
-    const d = await __PLUGIN__.detail({ id });
+    const d = await this.__cached('detail|' + id, 300000, () => __PLUGIN__.detail({ id }));
     const lines = (d && d.lines) || [];
     const from = lines.map(l => String(l.name || '默认').replace(/[\\$#]/g, ' ')).join('$$$');
     const urls = lines.map(l => (l.episodes || []).map(ep => {
@@ -118,7 +131,7 @@ export default class IdjSpider extends Spider {
       const r = await this.net.req(u, { headers, buffer: 3, timeout: 15000 });
       if (r.error) return [404, 'text/plain; charset=utf-8', String(r.error), {}];
       let bytes = r.content instanceof ArrayBuffer ? new Uint8Array(r.content) : __u8(r.content == null ? '' : r.content);
-      if (tf && tf.type) bytes = __transformImage(bytes, tf);
+      if (tf && tf.type) bytes = await __aesFast(bytes, tf);
       const mime = (tf && tf.type) ? __imageMime(bytes) : (r.contentType || __imageMime(bytes));
       const ab = (bytes.byteOffset === 0 && bytes.byteLength === bytes.buffer.byteLength) ? bytes.buffer : bytes.slice().buffer;
       return [200, mime, ab, { 'Cache-Control': 'public, max-age=86400' }];

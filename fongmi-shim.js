@@ -589,3 +589,20 @@ function __imageMime(bytes) {
   if (bytes.length > 12 && bytes[0] === 0x52 && bytes[1] === 0x49 && bytes[2] === 0x46 && bytes[8] === 0x57 && bytes[9] === 0x45 && bytes[10] === 0x42 && bytes[11] === 0x50) return 'image/webp';
   return 'image/jpeg';
 }
+
+// 优先使用 QuickJS 原生 Web Crypto 解密 AES-CBC（比纯 JS 快一个数量级），失败回退 T-table
+async function __aesFast(bytes, tf) {
+  if (tf && tf.type === 'aes' && String(tf.mode || 'cbc').toLowerCase() === 'cbc' &&
+      typeof globalThis.crypto !== 'undefined' && crypto.subtle) {
+    try {
+      const key = __bytes(tf.key, tf.keyEncoding === 'hex' ? 'hex' : 'utf8');
+      const iv = __bytes(tf.iv || '0000000000000000', tf.ivEncoding === 'hex' ? 'hex' : 'utf8');
+      const full = new Uint8Array(Math.floor(bytes.length / 16) * 16);
+      full.set(bytes.subarray(0, full.length));
+      const ck = await crypto.subtle.importKey('raw', key, { name: 'AES-CBC' }, false, ['decrypt']);
+      const dec = await crypto.subtle.decrypt({ name: 'AES-CBC', iv }, ck, full);
+      return new Uint8Array(dec);
+    } catch (e) {}
+  }
+  return __transformImage(bytes, tf);
+}
